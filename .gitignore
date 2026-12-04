@@ -1,0 +1,4 @@
+node_modules/
+.netlify/
+*.json.bak
+grantel-zp-*.json

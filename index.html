@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grantel Bike — руководитель</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Open Design · design system "default" (Neutral Modern) + template "dashboard":
+   calm, functional, content-first; Inter; cobalt accent used for active nav, CTA and the "Выдать" figure only;
+   white cards with 1px border, 12px radius, no shadows; icon rail + top bar + KPI cards + main table. */
+:root{color-scheme:light dark;
+--bg:light-dark(#fafafa,#0f1012);--surface:light-dark(#fff,#17181b);--fg:light-dark(#111,#ededed);--muted:light-dark(#6b6b6b,#9a9a9a);
+--border:light-dark(#e5e5e5,#2a2b2f);--accent:light-dark(#2f6feb,#5b8def);--accent-soft:color-mix(in srgb,var(--accent) 10%,transparent);
+--success:#17a34a;--warn:#eab308;--danger:light-dark(#dc2626,#f05252);--radius:12px}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.5 Inter,-apple-system,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2{line-height:1.2;margin:0;font-weight:600;text-wrap:balance}
+button,input,select{font:inherit;font-size:16px;color:inherit}
+button{min-height:40px;padding:0 16px;border-radius:8px;border:1px solid var(--border);background:var(--surface);cursor:pointer;font-weight:500;font-size:14px;transition:background .15s,border-color .15s}
+button:hover{border-color:color-mix(in srgb,var(--fg) 25%,var(--border))}
+button.pri{background:var(--accent);border-color:var(--accent);color:#fff}button.pri:hover{background:color-mix(in srgb,var(--accent) 88%,#000)}
+input,select{min-height:40px;padding:0 10px;border:1px solid var(--border);border-radius:8px;background:var(--surface)}
+input:focus,select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.app{display:grid;grid-template-columns:76px minmax(0,1fr);min-height:100vh}
+.rail{position:sticky;top:0;height:100vh;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;align-items:center;padding:16px 0;gap:6px}
+.mark{width:40px;height:40px;border-radius:10px;background:var(--fg);color:var(--bg);display:grid;place-items:center;font-weight:600;font-size:14px;letter-spacing:-.02em;margin-bottom:14px}
+.tabs{display:flex;flex-direction:column;gap:4px}
+.tabs button{width:64px;min-height:56px;padding:6px 0;border:0;border-radius:10px;background:transparent;color:var(--muted);display:grid;justify-items:center;gap:3px;font-size:11px;font-weight:500}
+.tabs button svg{width:20px;height:20px}
+.tabs button:hover{background:var(--bg);color:var(--fg)}
+.tabs button[aria-selected=true]{background:var(--accent-soft);color:var(--accent)}
+.main{padding:0 24px 40px}
+.bar{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:12px;height:56px;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--border);margin:0 -24px 24px;padding:0 24px}
+.crumb{color:var(--muted)}.crumb b{color:var(--fg);font-weight:600}
+.save{margin-left:auto;font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px;white-space:nowrap}
+.save::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--success)}.save.bad::before{background:var(--danger)}
+@media(max-width:640px){.app{grid-template-columns:1fr}.rail{position:fixed;inset:auto 0 0 0;top:auto;height:64px;flex-direction:row;justify-content:center;border-right:0;border-top:1px solid var(--border);padding:4px;z-index:10}.mark{display:none}.tabs{flex-direction:row}.main{padding:0 12px 90px}.bar{margin:0 -12px 16px;padding:0 12px}}
+</style>
+<div class="app">
+<aside class="rail">
+  <div class="mark" title="Grantel Bike">GB</div>
+  <nav class="tabs" role="tablist">
+    <button role="tab" data-tab="pay" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M16 15h2"/></svg>Зарплата</button>
+    <button role="tab" data-tab="emp" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.3-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M16.5 14.6c2.6.2 4.4 1.9 5 4.9"/></svg>Люди</button>
+  </nav>
+</aside>
+<div class="main">
+<header class="bar"><span class="crumb">Grantel Bike&nbsp;/&nbsp;<b>Руководитель</b></span><span class="save" id="saveSt">Загрузка…</span></header>
+
+<style>
+.head{display:flex;flex-wrap:wrap;align-items:end;gap:16px;margin-bottom:20px}
+.head h1{font-size:24px;letter-spacing:-.01em;margin-right:auto}
+.head h1 span{color:var(--muted);font-weight:500}
+.ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+.ctl label{display:grid;gap:4px;font-size:12px;color:var(--muted)}
+.kpi{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.kpi>div{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px 18px}
+.kpi small{display:block;font-size:12px;color:var(--muted);margin-bottom:6px}
+.kpi b{display:block;font-size:24px;font-weight:600;letter-spacing:-.01em;white-space:nowrap;font-variant-numeric:tabular-nums}
+.kpi .hot{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}.kpi .hot b{color:var(--accent)}
+@media(max-width:1000px){.kpi{grid-template-columns:repeat(2,minmax(0,1fr))}.kpi .hot{grid-column:1/-1}}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
+.note{font-size:12px;color:var(--muted);margin:12px 2px 0;max-width:110ch}
+</style>
+<main id="pay">
+  <div class="head">
+    <h1>Зарплата <span>· <span id="mTitle"></span></span></h1>
+    <div class="ctl">
+      <label>Месяц<input type="month" id="mon"></label>
+      <label>Округлять вверх до<select id="rnd"><option value="1">1 ₸</option><option value="10">10 ₸</option><option value="100">100 ₸</option><option value="1000">1 000 ₸</option></select></label>
+      <button id="copyBtn">Копировать для Excel</button>
+      <button class="pri" id="impBtn">Импорт табеля</button>
+    </div>
+  </div>
+  <div class="kpi">
+    <div><small>Начислено</small><b id="kEarn">0 ₸</b></div>
+    <div><small>Аванс выдан</small><b id="kAdv">0 ₸</b></div>
+    <div><small>К выплате</small><b id="kPay">0 ₸</b></div>
+    <div><small>Через Kaspi Pay</small><b id="kKp">0 ₸</b></div>
+    <div class="hot"><small>Выдать на руки</small><b id="kRest">0 ₸</b></div>
+  </div>
+
+<style>
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th{font-size:12px;font-weight:500;color:var(--muted);text-align:left;padding:10px 4px;background:color-mix(in srgb,var(--bg) 70%,var(--surface));border-bottom:1px solid var(--border);white-space:nowrap}
+td{padding:6px 4px;border-bottom:1px solid var(--border);vertical-align:middle}
+th:first-child,td:first-child{padding-left:16px}th:last-child,td:last-child{padding-right:16px}
+tbody tr:hover td{background:color-mix(in srgb,var(--bg) 60%,var(--surface))}
+.n{text-align:right;white-space:nowrap}
+td input{width:72px;text-align:right;min-height:34px;padding:0 8px;font-size:14px}
+td input[data-f=ph],td input[data-f=fh],td input[data-f=pd],td input[data-f=fd]{width:56px}
+td input[data-f=bon],td input[data-f=ded],td input[data-f=adv],td input[data-f=kp]{width:86px}
+input[type=number]{-moz-appearance:textfield;appearance:textfield}input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+td.nm{font-weight:500}td.nm small{display:block;font-weight:400;color:var(--muted);font-size:12px}
+td.pay{font-weight:600;color:var(--accent);font-size:14px}
+tfoot td{font-weight:600;border-bottom:0;padding-top:14px;padding-bottom:14px;background:color-mix(in srgb,var(--bg) 70%,var(--surface))}
+.empty{padding:48px 16px;color:var(--muted);text-align:center}
+.warn{color:var(--danger);font-size:12px}
+.alert{margin:0 0 16px;padding:12px 16px;border-radius:var(--radius);background:color-mix(in srgb,var(--danger) 8%,var(--surface));border:1px solid color-mix(in srgb,var(--danger) 30%,var(--border));color:var(--danger);font-weight:500}
+@media(max-width:640px){input,select{font-size:16px}td input{font-size:16px}}
+</style>
+  <p id="normWarn" class="alert" hidden></p>
+  <div class="card scroll">
+    <table id="payT">
+      <thead><tr><th>Сотрудник</th><th class="n">Оклад</th><th class="n">Норма ч</th><th class="n">Факт ч</th><th class="n">Норма дн</th><th class="n">Факт дн</th><th class="n">Премия</th><th class="n">Удержания</th><th class="n">Аванс</th><th class="n">Kaspi Pay</th><th class="n">Выдать</th></tr></thead>
+      <tbody></tbody><tfoot></tfoot>
+    </table>
+  </div>
+  <p class="note">Начислено = оклад ÷ норма × факт (по часам или по дням — задаётся у сотрудника; если нормы часов нет, считается по дням). К выплате = начислено + премия − удержания − аванс. Выдать = к выплате − Kaspi Pay. Суммы округляются вверх, в пользу сотрудника. Налоги не учитываются. Наведите на сумму «Выдать», чтобы увидеть начислено и к выплате.</p>
+</main>
+
+<style>
+#empT td input{width:100%;text-align:left}#empT td input.r{text-align:right}
+#empT td:nth-child(1){min-width:200px}#empT td:nth-child(2){min-width:150px}#empT td:nth-child(3){min-width:120px}
+#empT select{min-height:34px;font-size:14px}
+.del{color:var(--danger);border-color:transparent;background:transparent;min-height:34px}
+</style>
+<section id="emp" hidden>
+  <div class="head">
+    <h1>Сотрудники</h1>
+    <div class="ctl"><input id="q" placeholder="Поиск по ФИО или должности" style="width:260px" aria-label="Поиск"><span id="bk" hidden><button id="bkDown">Скачать копию</button><label class="btn" style="display:inline-grid;place-items:center;min-height:40px;padding:0 16px;border:1px solid var(--border);border-radius:8px;background:var(--surface);cursor:pointer;font-weight:500">Загрузить копию<input type="file" id="bkUp" accept=".json" hidden></label></span><button class="pri" id="addEmp">+ Сотрудник</button></div>
+  </div>
+  <div class="card scroll">
+    <table id="empT">
+      <thead><tr><th>ФИО</th><th>Должность</th><th class="n">Оклад, ₸</th><th>Расчёт по</th><th class="n">Kaspi Pay, ₸/мес</th><th class="n">Своя норма ч</th><th class="n">Своя норма дн</th><th>В ведомости</th><th></th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+  <p class="note">«Kaspi Pay» — сумма, которую сотрудник обычно получает переводом; в ведомости её можно изменить на конкретный месяц. «Своя норма» подставляется в ведомость, если в строке месяца норма не указана.</p>
+</section>
+</div>
+</div>
+
+<style>
+dialog{border:1px solid var(--border);border-radius:16px;padding:0;width:min(920px,94vw);max-height:90vh;background:var(--surface);color:var(--fg);box-shadow:0 2px 8px rgb(0 0 0/.08),0 24px 64px rgb(0 0 0/.18)}
+dialog::backdrop{background:rgb(0 0 0/.4)}
+.dh{padding:18px 22px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:12px}
+.dh h2{font-size:16px}
+.db{padding:18px 22px;overflow:auto;max-height:calc(90vh - 150px)}
+.df{padding:14px 22px;border-top:1px solid var(--border);display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+.drop{border:1.5px dashed var(--border);border-radius:var(--radius);padding:36px;text-align:center;color:var(--muted);background:var(--bg)}
+.map{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin:14px 0}
+.map label{display:grid;gap:4px;font-size:12px;color:var(--muted)}
+#impPrev{border:1px solid var(--border);border-radius:8px}
+#impPrev select{min-height:34px;max-width:240px;font-size:14px}
+</style>
+<dialog id="pwDlg" style="width:min(380px,92vw)">
+  <form id="pwForm" class="db" style="display:grid;gap:12px;max-height:none">
+    <div class="mark" style="margin:4px 0 0">GB</div>
+    <h2 style="font-size:20px">Вход</h2>
+    <input type="password" id="pw" placeholder="Пароль" autocomplete="current-password" required>
+    <span class="warn" id="pwErr"></span>
+    <button class="pri" type="submit">Войти</button>
+  </form>
+</dialog>
+<dialog id="dlg">
+  <div class="dh"><h2>Импорт табеля</h2><button id="dlgX" aria-label="Закрыть">✕</button></div>
+  <div class="db">
+    <label style="display:flex;gap:10px;align-items:center;margin-bottom:14px;font-weight:500">Загрузить в ведомость за <input type="month" id="impMon"></label>
+    <div class="drop" id="drop">Перетащите файл от зав. склада (.xlsx, .xls, .csv) или <label style="color:var(--accent);cursor:pointer;font-weight:500">выберите<input type="file" id="file" accept=".xlsx,.xls,.csv" hidden></label></div>
+    <div id="impMap" hidden>
+      <p class="note" id="impInfo" style="margin-top:0"></p>
+      <div class="map">
+        <label>Лист<select id="mSheet"></select></label>
+        <label>Строка заголовков<select id="mHead"></select></label>
+        <label>Столбец ФИО<select id="mName"></select></label>
+        <label>Факт часов<select id="mH"></select></label>
+        <label>Факт дней<select id="mD"></select></label>
+        <label>Аванс (если есть)<select id="mA"></select></label>
+      </div>
+      <div class="scroll"><table id="impPrev"><thead><tr><th>В файле</th><th class="n">Часы</th><th class="n">Дни</th><th class="n">Аванс</th><th>Сотрудник</th></tr></thead><tbody></tbody></table></div>
+    </div>
+  </div>
+  <div class="df"><span class="warn" id="impErr" style="margin-right:auto;align-self:center"></span><button id="impCancel">Отмена</button><button class="pri" id="impOk" disabled>Загрузить в ведомость</button></div>
+</dialog>
+
+<script>
+{
+'use strict';
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=n=>Math.round(n).toLocaleString('ru-RU').replace(/,/g,' ')+' ₸';
+const num=v=>{if(v==null||v==='')return 0;if(typeof v==='number')return v;let s=String(v).trim();const t=s.match(/^(\d+):(\d{2})/);if(t)return +t[1]+t[2]/60;s=s.replace(/\s/g,'').replace(',','.');const x=parseFloat(s);return isFinite(x)?x:0};
+const uid=()=>Math.random().toString(36).slice(2,10);
+const today=new Date(),curYM=today.getFullYear()+'-'+String(today.getMonth()+1).padStart(2,'0');
+const MONTHS=['январь','февраль','март','апрель','май','июнь','июль','август','сентябрь','октябрь','ноябрь','декабрь'];
+
+let db=null,emps=[],settings={rnd:100},ym=curYM,month=null;
+const cache={};
+/* ---------- storage: db, else this browser ---------- */
+const val0=s=>{if(!s)return null;if(typeof s.data==='function')return s.exists===false?null:s.data();if('data' in s)return s.data;return s};
+const val=s=>{const v=val0(s);return v==null?null:JSON.parse(JSON.stringify(v))}; // db returns read-only objects: work on a copy
+async function load(path){
+  if(db){try{return val(await db.doc(path).get())}catch(e){console.warn(e)}}
+  try{return JSON.parse(localStorage.getItem('gb:'+path)||'null')}catch(e){return null}
+}
+const DEF={'pay/emps':()=>({list:[]}),'pay/settings':()=>({rnd:100})};
+const defOf=p=>(DEF[p]||(()=>({plan:{h:'',d:''},rows:{}})))();
+async function fresh(path){ // throws on failure: never write over data we could not read
+  if(db)return val(await db.doc(path).get())||defOf(path);
+  return JSON.parse(localStorage.getItem('gb:'+path)||'null')||defOf(path);
+}
+const pend={},timers={};let chain=Promise.resolve(),busy=0;
+function localOf(path){if(path==='pay/emps')return{list:emps};if(path==='pay/settings')return settings;return cache[path.slice(5)]}
+function change(path,mut){
+  const loc=localOf(path);if(loc)mut(loc);
+  (pend[path]=pend[path]||[]).push(mut);busy++;setSt('Сохранение…');
+  clearTimeout(timers[path]);timers[path]=setTimeout(()=>flush(path),400);
+}
+function flush(path){
+  chain=chain.then(async()=>{
+    const muts=pend[path]||[];if(!muts.length)return;pend[path]=[];
+    try{
+      const base=await fresh(path);muts.forEach(m=>m(base));
+      if(db)await db.doc(path).set(JSON.parse(JSON.stringify(base)));else localStorage.setItem('gb:'+path,JSON.stringify(base));
+      busy-=muts.length;if(!busy)setSt(db?'Сохранено в облаке':'Сохранено только в этом браузере',!db);
+    }catch(e){console.warn(e);pend[path]=muts.concat(pend[path]||[]);setSt('Не удалось сохранить — повторю через 5 сек',1);clearTimeout(timers[path]);timers[path]=setTimeout(()=>flush(path),5000)}
+  });
+}
+function setSt(t,bad){const el=$('#saveSt');el.textContent=t;el.style.color=bad?'var(--danger)':'';el.style.fontWeight=bad?'600':'';el.classList.toggle('bad',!!bad)}
+const mPath=()=>'pay/m'+ym;
+async function refresh(force){ // pull changes made in another tab/device
+  if(!force&&busy||!force&&document.activeElement?.matches('input,select'))return;
+  try{
+    const [e,st,m]=await Promise.all([fresh('pay/emps'),fresh('pay/settings'),fresh(mPath())]);
+    if(busy)return;
+    emps.splice(0,emps.length,...(e.list||[]));Object.assign(settings,st);
+    m.rows=m.rows||{};m.plan=m.plan||{h:'',d:''};cache[ym]=month=m;
+    $('#rnd').value=String(settings.rnd);
+    $('#emp').hidden?renderPay():renderEmp();
+  }catch(e){}
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
+window.addEventListener('focus',refresh);
+async function openMonth(m){
+  ym=m;$('#mon').value=m;try{localStorage.setItem('gb:month',m)}catch(e){}
+  const [y,mm]=m.split('-');$('#mTitle').textContent=MONTHS[+mm-1]+' '+y;
+  month=cache[m]||await load('pay/m'+m)||{plan:{h:'',d:''},rows:{}};
+  month.rows=month.rows||{};month.plan=month.plan||{h:'',d:''};
+  cache[m]=month;
+  renderPay();
+}
+
+/* ---------- calculation ---------- */
+const ceilTo=(x,s)=>Math.ceil(x/s-1e-9)*s;
+function calc(e){
+  const r=month.rows[e.id]||{};
+  const ph=num(r.ph!==undefined&&r.ph!==''?r.ph:(e.ph!==''&&e.ph!=null?e.ph:month.plan.h));
+  const pd=num(r.pd!==undefined&&r.pd!==''?r.pd:(e.pd!==''&&e.pd!=null?e.pd:month.plan.d));
+  const fh=num(r.fh),fd=num(r.fd),sal=num(e.sal);
+  let earn=0,miss='',by=e.basis==='d'?'d':'h';
+  if(by==='h'&&!(ph>0)&&pd>0)by='d';else if(by==='d'&&!(pd>0)&&ph>0)by='h';
+  if(by==='d'){if(pd>0)earn=sal*fd/pd;else if(fd||fh)miss='нет нормы'}
+  else{if(ph>0)earn=sal*fh/ph;else if(fd||fh)miss='нет нормы'}
+  const step=+settings.rnd||1;
+  earn=earn>0?ceilTo(earn,step):0;
+  const bon=num(r.bon),ded=num(r.ded),adv=num(r.adv);
+  let pay=earn+bon-ded-adv;pay=pay>0?ceilTo(pay,step):pay;
+  const kp=num(r.kp!==undefined&&r.kp!==''?r.kp:e.kp),rest=pay-kp;
+  return{r,ph,pd,earn,bon,ded,adv,pay,kp,rest,miss,by};
+}
+function payList(){return emps.filter(e=>e.on!==false||month.rows[e.id])}
+
+/* ---------- render: payroll ---------- */
+const inp=(id,f,v,ph)=>`<input type="number" inputmode="decimal" step="any" data-id="${esc(id)}" data-f="${f}" value="${esc(v??'')}" placeholder="${esc(ph??'')}">`;
+function renderPay(){
+  const list=payList(),tb=$('#payT tbody');
+  if(!list.length){tb.innerHTML=`<tr><td colspan="11" class="empty">Сотрудников пока нет. Добавьте их во вкладке «Сотрудники» или загрузите табель — новых сотрудников можно создать прямо при импорте.</td></tr>`;$('#payT tfoot').innerHTML='';kpis([]);return}
+  tb.innerHTML=list.map(e=>{const c=calc(e),r=c.r;return`<tr data-row="${esc(e.id)}">
+    <td class="nm">${esc(e.name)}<small>${esc(e.pos||'')}${c.by==='d'?' · по дням':' · по часам'}</small>${c.miss?`<small class="warn">${c.miss}</small>`:''}</td>
+    <td class="n">${money(num(e.sal))}</td>
+    <td class="n">${inp(e.id,'ph',r.ph,c.ph||'')}</td><td class="n">${inp(e.id,'fh',r.fh)}</td>
+    <td class="n">${inp(e.id,'pd',r.pd,c.pd||'')}</td><td class="n">${inp(e.id,'fd',r.fd)}</td>
+    <td class="n">${inp(e.id,'bon',r.bon)}</td><td class="n">${inp(e.id,'ded',r.ded)}</td><td class="n">${inp(e.id,'adv',r.adv)}</td>
+    <td class="n">${inp(e.id,'kp',r.kp,num(e.kp)||'')}</td>
+    <td class="n pay" data-o="rest" title="${esc(tip(c))}">${money(c.rest)}</td></tr>`}).join('');
+  updTotals(list);
+}
+function warnNorm(list){
+  const bad=list.filter(e=>calc(e).miss).map(e=>e.name);
+  const w=$('#normWarn');w.hidden=!bad.length;
+  w.textContent=bad.length?`Не считается — нет нормы: ${bad.join(', ')}. Заполните «Норма ч» или «Норма дн» в строке сотрудника.`:'';
+}
+const tip=c=>`Начислено ${money(c.earn)} · к выплате ${money(c.pay)}`;
+function updTotals(list){warnNorm(list);
+  const t={earn:0,bon:0,ded:0,adv:0,pay:0,kp:0,rest:0};list.forEach(e=>{const c=calc(e);for(const k in t)t[k]+=c[k]});
+  $('#payT tfoot').innerHTML=`<tr><td>Итого</td><td></td><td></td><td></td><td></td><td></td><td class="n">${money(t.bon)}</td><td class="n">${money(t.ded)}</td><td class="n">${money(t.adv)}</td><td class="n">${money(t.kp)}</td><td class="n pay">${money(t.rest)}</td></tr>`;
+  kpis(list,t);
+}
+function kpis(list,t={earn:0,adv:0,pay:0,kp:0,rest:0}){$('#kEarn').textContent=money(t.earn);$('#kAdv').textContent=money(t.adv);$('#kPay').textContent=money(t.pay);$('#kKp').textContent=money(t.kp);$('#kRest').textContent=money(t.rest)}
+
+$('#payT').addEventListener('input',ev=>{
+  const i=ev.target;if(!i.dataset.f)return;
+  const id=i.dataset.id,f=i.dataset.f,v=i.value===''?null:num(i.value);
+  change(mPath(),m=>{m.rows=m.rows||{};const r=m.rows[id]=m.rows[id]||{};if(v==null)delete r[f];else r[f]=v});
+  const e=emps.find(x=>x.id===id),c=calc(e),tr=i.closest('tr');
+  const o=tr.querySelector('[data-o=rest]');o.textContent=money(c.rest);o.title=tip(c);
+  updTotals(payList());
+});
+$('#mon').addEventListener('change',e=>e.target.value&&openMonth(e.target.value));
+$('#rnd').addEventListener('change',e=>{const v=+e.target.value;change('pay/settings',s=>{s.rnd=v});renderPay()});
+$('#copyBtn').addEventListener('click',async()=>{
+  const rows=[['Сотрудник','Должность','Оклад','Норма ч','Факт ч','Норма дн','Факт дн','Начислено','Премия','Удержания','Аванс','К выплате','Kaspi Pay','Выдать']];
+  payList().forEach(e=>{const c=calc(e);rows.push([e.name,e.pos||'',num(e.sal),c.ph,num(c.r.fh),c.pd,num(c.r.fd),c.earn,c.bon,c.ded,c.adv,c.pay,c.kp,c.rest])});
+  try{await navigator.clipboard.writeText(rows.map(r=>r.join('\t')).join('\n'));$('#copyBtn').textContent='Скопировано ✓'}catch(e){$('#copyBtn').textContent='Не удалось скопировать'}
+  setTimeout(()=>$('#copyBtn').textContent='Копировать для Excel',2000);
+});
+
+/* ---------- render: employees ---------- */
+function renderEmp(){
+  const q=$('#q').value.trim().toLowerCase(),tb=$('#empT tbody');
+  const list=emps.filter(e=>!q||(e.name+' '+(e.pos||'')).toLowerCase().includes(q));
+  tb.innerHTML=list.length?list.map(e=>`<tr data-id="${esc(e.id)}">
+    <td><input data-k="name" value="${esc(e.name)}" placeholder="Фамилия Имя"></td>
+    <td><input data-k="pos" value="${esc(e.pos||'')}" placeholder="Должность"></td>
+    <td><input class="r" data-k="sal" type="number" inputmode="numeric" value="${esc(e.sal??'')}"></td>
+    <td><select data-k="basis"><option value="h"${e.basis!=='d'?' selected':''}>часам</option><option value="d"${e.basis==='d'?' selected':''}>дням</option></select></td>
+    <td><input class="r" data-k="kp" type="number" inputmode="numeric" value="${esc(e.kp??'')}" placeholder="—" style="width:110px"></td>
+    <td><input class="r" data-k="ph" type="number" step="any" value="${esc(e.ph??'')}" style="width:90px"></td>
+    <td><input class="r" data-k="pd" type="number" step="any" value="${esc(e.pd??'')}" style="width:90px"></td>
+    <td><select data-k="on"><option value="1"${e.on!==false?' selected':''}>да</option><option value="0"${e.on===false?' selected':''}>нет (уволен)</option></select></td>
+    <td><button class="del" data-del>Удалить</button></td></tr>`).join(''):`<tr><td colspan="9" class="empty">${q?'Никого не нашлось':'Добавьте первого сотрудника'}</td></tr>`;
+}
+$('#empT').addEventListener('input',ev=>{
+  const el=ev.target,k=el.dataset.k;if(!k)return;
+  const id=el.closest('tr').dataset.id,v=k==='on'?el.value==='1':['sal','ph','pd','kp'].includes(k)?(el.value===''?'':num(el.value)):el.value;
+  change('pay/emps',d=>{const x=d.list.find(x=>x.id===id);if(x)x[k]=v});
+});
+$('#empT').addEventListener('click',ev=>{
+  const b=ev.target.closest('[data-del]');if(!b)return;
+  if(b.dataset.sure){const id=b.closest('tr').dataset.id;change('pay/emps',d=>{const i=d.list.findIndex(x=>x.id===id);if(i>=0)d.list.splice(i,1)});renderEmp();return}
+  b.dataset.sure=1;b.textContent='Точно удалить?';setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent='Удалить'}},3000);
+});
+$('#addEmp').addEventListener('click',()=>{const o={id:uid(),name:'',pos:'',sal:'',basis:'h',ph:'',pd:'',on:true};change('pay/emps',d=>{if(!d.list.some(x=>x.id===o.id))d.list.unshift({...o})});$('#q').value='';renderEmp();$('#empT tbody input').focus()});
+$('#q').addEventListener('input',renderEmp);
+
+/* ---------- tabs ---------- */
+function tab(t){$$('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));$('#pay').hidden=t!=='pay';$('#emp').hidden=t!=='emp';if(t==='pay')renderPay();else renderEmp();try{localStorage.setItem('gb:tab',t)}catch(e){}}
+$$('.tabs button').forEach(b=>b.addEventListener('click',()=>tab(b.dataset.tab)));
+
+/* ---------- import ---------- */
+const dlg=$('#dlg');let wb=null,grid=[],matches=[];
+const norm=s=>String(s||'').toLowerCase().replace(/ё/g,'е').replace(/[^a-zа-яәіңғүұқөһ\s]/gi,' ').split(/\s+/).filter(Boolean);
+function findEmp(name){
+  const w=norm(name);if(!w.length)return null;
+  let best=null,score=0;
+  for(const e of emps){const v=norm(e.name);if(!v.length)continue;let s=0;
+    if(w.join(' ')===v.join(' '))s=100;
+    else if(w[0]===v[0]&&w[1]&&v[1]&&w[1]===v[1])s=90;
+    else if(w.every(x=>v.includes(x))||v.every(x=>w.includes(x)))s=80;
+    else if(w[0]===v[0]&&w[1]&&v[1]&&w[1][0]===v[1][0])s=60;
+    else if(w[0]===v[0])s=40;
+    if(s>score){score=s;best=e}}
+  return score>=60?best:null;
+}
+let XLSXp=null;
+function loadXLSX(){return XLSXp||(XLSXp=new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';s.onload=()=>ok(window.XLSX);s.onerror=()=>{XLSXp=null;no(new Error('load'))};document.head.appendChild(s)}))}
+$('#impBtn').addEventListener('click',()=>{$('#impMon').value=ym;$('#impErr').textContent='';$('#impMap').hidden=true;$('#drop').hidden=false;$('#impOk').disabled=true;$('#file').value='';dlg.showModal();loadXLSX().catch(()=>{})});
+$('#dlgX').addEventListener('click',()=>dlg.close());$('#impCancel').addEventListener('click',()=>dlg.close());
+$('#file').addEventListener('change',e=>e.target.files[0]&&readFile(e.target.files[0]));
+const drop=$('#drop');drop.addEventListener('dragover',e=>{e.preventDefault();drop.style.borderColor='var(--accent)'});drop.addEventListener('dragleave',()=>drop.style.borderColor='');
+drop.addEventListener('drop',e=>{e.preventDefault();drop.style.borderColor='';e.dataTransfer.files[0]&&readFile(e.dataTransfer.files[0])});
+async function readFile(f){
+  $('#impErr').textContent='Читаю файл…';
+  try{const X=await loadXLSX();const buf=await f.arrayBuffer();wb=X.read(buf,{type:'array'});}
+  catch(e){$('#impErr').textContent='Не получилось прочитать файл. Сохраните его как .xlsx и попробуйте снова.';return}
+  $('#impErr').textContent='';$('#drop').hidden=true;$('#impMap').hidden=false;
+  $('#impInfo').textContent='Файл: '+f.name+'. Проверьте, что столбцы выбраны верно, и сопоставьте людей.';
+  $('#mSheet').innerHTML=wb.SheetNames.map((n,i)=>`<option value="${i}">${esc(n)}</option>`).join('');
+  pickSheet();
+}
+function pickSheet(){
+  grid=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[+$('#mSheet').value]],{header:1,defval:'',raw:true});
+  let h=grid.findIndex((r,i)=>i<20&&r.some(c=>/фио|сотрудник|ф\.и\.о|фамил|имя|работник/i.test(c)));if(h<0)h=0;
+  $('#mHead').innerHTML=grid.slice(0,20).map((r,i)=>`<option value="${i}"${i===h?' selected':''}>${i+1}: ${esc(r.filter(String).slice(0,4).join(' | ').slice(0,60))}</option>`).join('');
+  pickHead();
+}
+let dayCols=[];
+function pickHead(){
+  const hr=grid[+$('#mHead').value]||[];
+  dayCols=hr.map((c,i)=>/^\s*\d{1,2}\s*$/.test(c)&&+c>=1&&+c<=31?i:-1).filter(i=>i>=0);
+  const cols=hr.map((c,i)=>`<option value="${i}">${esc(String(c).trim()||'Столбец '+(i+1))}</option>`).join('');
+  const none='<option value="">— нет —</option>',sum=dayCols.length>=5?'<option value="sum">Сумма по дням (1–31)</option>':'',cnt=dayCols.length>=5?'<option value="cnt">Кол-во дней с часами</option>':'';
+  $('#mName').innerHTML=cols;$('#mH').innerHTML=none+sum+cols;$('#mD').innerHTML=none+cnt+cols;$('#mA').innerHTML=none+cols;
+  const f=re=>hr.findIndex(c=>re.test(c));
+  const n=f(/фио|сотрудник|ф\.и\.о|фамил|имя|работник/i);if(n>=0)$('#mName').value=n;
+  const pick=(good,any,bad)=>{let i=hr.findIndex(c=>good.test(c)&&!bad.test(c));if(i<0)i=hr.findIndex(c=>any.test(c)&&!bad.test(c));return i};
+  const th=pick(/факт|итог|всего|отработ/i,/час|отработ/i,/норм|план|ставк|оклад/i);$('#mH').value=th>=0?th:(sum?'sum':'');
+  const td=pick(/(факт|итог|всего|отработ).*(дн|ден)|(дн|ден).*(факт|итог|всего)|явк/i,/^\s*(дни|дней|кол.*дн)/i,/норм|план|час/i);$('#mD').value=td>=0?td:(cnt?'cnt':'');
+  const ta=f(/аванс/i);$('#mA').value=ta>=0?ta:'';
+  buildPrev();
+}
+function cell(r,sel){if(sel==='')return null;if(sel==='sum')return dayCols.reduce((a,i)=>a+num(r[i]),0);if(sel==='cnt')return dayCols.filter(i=>num(r[i])>0).length;return num(r[+sel])}
+function buildPrev(){
+  const h=+$('#mHead').value,nc=+$('#mName').value,sh=$('#mH').value,sd=$('#mD').value,sa=$('#mA').value;
+  matches=[];
+  for(const r of grid.slice(h+1)){
+    const name=String(r[nc]??'').trim();
+    if(!name||/итого|всего/i.test(name)||norm(name).length<1||/^\d+$/.test(name))continue;
+    const e=findEmp(name);
+    matches.push({name,h:cell(r,sh),d:cell(r,sd),a:cell(r,sa),to:e?e.id:'new'});
+  }
+  const opts=m=>`<option value="new"${m.to==='new'?' selected':''}>+ новый сотрудник</option><option value="skip">пропустить</option>`+emps.map(e=>`<option value="${esc(e.id)}"${m.to===e.id?' selected':''}>${esc(e.name)}</option>`).join('');
+  $('#impPrev tbody').innerHTML=matches.length?matches.map((m,i)=>`<tr><td>${esc(m.name)}</td><td class="n">${m.h??'—'}</td><td class="n">${m.d??'—'}</td><td class="n">${m.a==null?'—':money(m.a)}</td><td><select data-i="${i}">${opts(m)}</select></td></tr>`).join(''):'<tr><td colspan="5" class="empty">Нет строк с ФИО — выберите другую строку заголовков или столбец</td></tr>';
+  $('#impOk').disabled=!matches.length;
+  const nw=matches.filter(m=>m.to==='new').length;$('#impErr').textContent=nw?`Новых сотрудников: ${nw} — им нужно будет указать оклад`:'';
+}
+['#mSheet'].forEach(s=>$(s).addEventListener('change',pickSheet));
+$('#mHead').addEventListener('change',pickHead);
+['#mName','#mH','#mD','#mA'].forEach(s=>$(s).addEventListener('change',buildPrev));
+$('#impPrev').addEventListener('change',e=>{const i=e.target.dataset.i;if(i!=null)matches[+i].to=e.target.value});
+$('#impOk').addEventListener('click',async()=>{
+  const tm=$('#impMon').value;if(tm&&tm!==ym)await openMonth(tm);
+  let added=0;
+  for(const m of matches){
+    if(m.to==='skip')continue;let id=m.to;
+    if(id==='new'){id=uid();const o={id,name:m.name,pos:'',sal:'',basis:'h',ph:'',pd:'',on:true};change('pay/emps',d=>{if(!d.list.some(x=>x.id===o.id))d.list.push({...o})});added++}
+    const upd={};if(m.h!=null)upd.fh=Math.round(m.h*100)/100;if(m.d!=null)upd.fd=m.d;if(m.a!=null&&m.a)upd.adv=m.a;
+    change(mPath(),mo=>{mo.rows=mo.rows||{};mo.rows[id]=Object.assign(mo.rows[id]||{},upd)});
+  }
+  dlg.close();renderPay();
+  setSt(added?`Импорт готов. Добавлено новых: ${added} — укажите им оклад во вкладке «Сотрудники»`:'Импорт готов');
+});
+
+/* ---------- Netlify storage (Blobs via /api/doc, password in header) ---------- */
+function askPw(msg){return new Promise(ok=>{const d=$('#pwDlg');$('#pwErr').textContent=msg||'';d.showModal();$('#pw').focus();
+  $('#pwForm').onsubmit=e=>{e.preventDefault();d.close();ok($('#pw').value)};d.oncancel=e=>e.preventDefault()})}
+function netAdapter(pw){
+  const u=p=>'/api/doc?path='+encodeURIComponent(p),h={'x-pass':pw};
+  return{doc:p=>({
+    get:async()=>{const r=await fetch(u(p),{headers:h,cache:'no-store'});if(!r.ok)throw new Error('get '+r.status);const v=await r.json();return{exists:v!=null,data:()=>v}},
+    set:async o=>{const r=await fetch(u(p),{method:'PUT',headers:{...h,'content-type':'application/json'},body:JSON.stringify(o)});if(!r.ok)throw new Error('set '+r.status)}
+  })};
+}
+async function netlifyDB(){
+  let msg='';
+  for(let i=0;i<10;i++){
+    let pw=null;try{pw=localStorage.getItem('gb:pw')}catch(e){}
+    if(!pw)pw=await askPw(msg);
+    let r;try{r=await fetch('/api/doc?path=pay/settings',{headers:{'x-pass':pw},cache:'no-store'})}catch(e){return null}
+    if(r.status===401){try{localStorage.removeItem('gb:pw')}catch(e){};msg='Неверный пароль';continue}
+    if(!r.ok)return null;
+    try{localStorage.setItem('gb:pw',pw)}catch(e){}
+    $('#bk').hidden=false;$('#bk').style.display='contents';
+    return netAdapter(pw);
+  }
+  return null;
+}
+function monthsAround(){const a=[],d=new Date();d.setDate(1);d.setMonth(d.getMonth()+1);for(let i=0;i<36;i++){a.push(d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'));d.setMonth(d.getMonth()-1)}return a}
+$('#bkDown').addEventListener('click',async()=>{
+  const out={};
+  for(const p of ['pay/emps','pay/settings',...monthsAround().map(m=>'pay/m'+m)]){try{const v=val(await db.doc(p).get());if(v)out[p]=v}catch(e){}}
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(out,null,1)],{type:'application/json'}));
+  a.download='grantel-zp-'+curYM+'.json';document.body.appendChild(a);a.click();a.remove();
+});
+$('#bkUp').addEventListener('change',async e=>{
+  const f=e.target.files[0];if(!f)return;
+  let data;try{data=JSON.parse(await f.text())}catch(err){setSt('Файл копии не читается',1);return}
+  const paths=Object.keys(data).filter(p=>/^pay\/(emps|settings|m\d{4}-\d{2})$/.test(p));
+  if(!paths.length){setSt('В файле нет данных зарплаты',1);return}
+  setSt('Загружаю копию…');
+  try{for(const p of paths)await db.doc(p).set(data[p]);for(const k in cache)delete cache[k];setSt('Копия загружена: '+paths.length+' записей');await refresh(true)}
+  catch(err){setSt('Не удалось загрузить копию',1)}
+  e.target.value='';
+});
+
+/* ---------- start ---------- */
+(async()=>{
+  $('#mon').value=ym;$('#mTitle').textContent=MONTHS[today.getMonth()]+' '+today.getFullYear();
+  try{const t=localStorage.getItem('gb:tab');if(t==='emp')tab('emp')}catch(e){}
+  const inClaude=!!(window.claude&&claude.use);
+  db=inClaude?await Promise.race([claude.use('db').catch(()=>null),new Promise(r=>setTimeout(()=>r(null),10000))]):await netlifyDB();
+  const [e,s]=await Promise.all([load('pay/emps'),load('pay/settings')]);
+  emps=(e&&e.list)||[];if(s)settings=Object.assign(settings,s);$('#rnd').value=String(settings.rnd);
+  setSt(db?'Данные в облаке':'Облако не подключилось — данные сохраняются только в этом браузере',!db);
+  let lm=null;try{lm=localStorage.getItem('gb:month')}catch(e){}
+  await openMonth(/^\d{4}-\d{2}$/.test(lm||'')?lm:ym);if(!$('#emp').hidden)renderEmp();
+})();
+}
+</script>
+</body>
+</html>
