@@ -357,7 +357,7 @@ function findEmp(name){
   for(const e of emps){const v=norm(e.name);if(!v.length)continue;let s=0;
     if(w.join(' ')===v.join(' '))s=100;
     else if(w[0]===v[0]&&w[1]&&v[1]&&w[1]===v[1])s=90;
-    else if(w.every(x=>v.includes(x))||v.every(x=>w.includes(x)))s=80;
+    else if(Math.min(w.length,v.length)>=2&&(w.every(x=>v.includes(x))||v.every(x=>w.includes(x))))s=80;
     else if(w[0]===v[0]&&w[1]&&v[1]&&w[1][0]===v[1][0])s=60;
     else if(w[0]===v[0])s=40;
     if(s>score){score=s;best=e}}
@@ -365,7 +365,8 @@ function findEmp(name){
 }
 let XLSXp=null;
 function loadXLSX(){return XLSXp||(XLSXp=new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';s.onload=()=>ok(window.XLSX);s.onerror=()=>{XLSXp=null;no(new Error('load'))};document.head.appendChild(s)}))}
-$('#impBtn').addEventListener('click',()=>{$('#impMon').value=ym;$('#impErr').textContent='';$('#impMap').hidden=true;$('#drop').hidden=false;$('#impOk').disabled=true;$('#file').value='';dlg.showModal();loadXLSX().catch(()=>{})});
+$('#impMon').addEventListener('change',()=>{if(wb&&!$('#impMap').hidden)autoSheet()});
+$('#impBtn').addEventListener('click',()=>{wb=null;$('#impMon').value=ym;$('#impErr').textContent='';$('#impMap').hidden=true;$('#drop').hidden=false;$('#impOk').disabled=true;$('#file').value='';dlg.showModal();loadXLSX().catch(()=>{})});
 $('#dlgX').addEventListener('click',()=>dlg.close());$('#impCancel').addEventListener('click',()=>dlg.close());
 $('#file').addEventListener('change',e=>e.target.files[0]&&readFile(e.target.files[0]));
 const drop=$('#drop');drop.addEventListener('dragover',e=>{e.preventDefault();drop.style.borderColor='var(--accent)'});drop.addEventListener('dragleave',()=>drop.style.borderColor='');
@@ -377,7 +378,13 @@ async function readFile(f){
   $('#impErr').textContent='';$('#drop').hidden=true;$('#impMap').hidden=false;
   $('#impInfo').textContent='Файл: '+f.name+'. Проверьте, что столбцы выбраны верно, и сопоставьте людей.';
   $('#mSheet').innerHTML=wb.SheetNames.map((n,i)=>`<option value="${i}">${esc(n)}</option>`).join('');
-  pickSheet();
+  autoSheet();
+}
+function autoSheet(){ // лист по месяцу ведомости, иначе первый лист с «Ф.И.О»
+  const tm=($('#impMon').value||ym).split('-'),mn=MONTHS[+tm[1]-1]||'';
+  let i=wb.SheetNames.findIndex(n=>n.toLowerCase().trim().includes(mn));
+  if(i<0)i=wb.SheetNames.findIndex(n=>XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,defval:''}).slice(0,20).some(r=>r.some(c=>/ф\.?\s*и\.?\s*о|сотрудник/i.test(c))));
+  $('#mSheet').value=String(Math.max(i,0));pickSheet();
 }
 function pickSheet(){
   grid=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[+$('#mSheet').value]],{header:1,defval:'',raw:true});
@@ -406,11 +413,11 @@ function buildPrev(){
   matches=[];
   for(const r of grid.slice(h+1)){
     const name=String(r[nc]??'').trim();
-    if(!name||/итого|всего/i.test(name)||norm(name).length<1||/^\d+$/.test(name))continue;
-    const e=findEmp(name);
-    matches.push({name,h:cell(r,sh),d:cell(r,sd),a:cell(r,sa),to:e?e.id:'new'});
+    if(!name||/итого|всего|тенге|тиын|kzt|[:№]|\d{3,}/i.test(name)||norm(name).length<1||norm(name).length>4)continue;
+    const e=findEmp(name),h=cell(r,sh),d=cell(r,sd);
+    matches.push({name,h,d,a:cell(r,sa),to:e?e.id:(h||d?'new':'skip')});
   }
-  const opts=m=>`<option value="new"${m.to==='new'?' selected':''}>+ новый сотрудник</option><option value="skip">пропустить</option>`+emps.map(e=>`<option value="${esc(e.id)}"${m.to===e.id?' selected':''}>${esc(e.name)}</option>`).join('');
+  const opts=m=>`<option value="new"${m.to==='new'?' selected':''}>+ новый сотрудник</option><option value="skip"${m.to==='skip'?' selected':''}>пропустить</option>`+emps.map(e=>`<option value="${esc(e.id)}"${m.to===e.id?' selected':''}>${esc(e.name)}</option>`).join('');
   $('#impPrev tbody').innerHTML=matches.length?matches.map((m,i)=>`<tr><td>${esc(m.name)}</td><td class="n">${m.h??'—'}</td><td class="n">${m.d??'—'}</td><td class="n">${m.a==null?'—':money(m.a)}</td><td><select data-i="${i}">${opts(m)}</select></td></tr>`).join(''):'<tr><td colspan="5" class="empty">Нет строк с ФИО — выберите другую строку заголовков или столбец</td></tr>';
   $('#impOk').disabled=!matches.length;
   const nw=matches.filter(m=>m.to==='new').length;$('#impErr').textContent=nw?`Новых сотрудников: ${nw} — им нужно будет указать оклад`:'';
