@@ -442,14 +442,15 @@ function netAdapter(pw){
     set:async o=>{const r=await fetch(u(p),{method:'PUT',headers:{...h,'content-type':'application/json'},body:JSON.stringify(o)});if(!r.ok)throw new Error('set '+r.status)}
   })};
 }
+let netErr='';
 async function netlifyDB(){
   let msg='';
   for(let i=0;i<10;i++){
     let pw=null;try{pw=localStorage.getItem('gb:pw')}catch(e){}
     if(!pw)pw=await askPw(msg);
-    let r;try{r=await fetch('/api/doc?path=pay/settings',{headers:{'x-pass':pw},cache:'no-store'})}catch(e){return null}
+    let r;try{r=await fetch('/api/doc?path=pay/settings',{headers:{'x-pass':pw},cache:'no-store'})}catch(e){netErr='Нет связи с сервером';return null}
     if(r.status===401){try{localStorage.removeItem('gb:pw')}catch(e){};msg='Неверный пароль';continue}
-    if(!r.ok)return null;
+    if(!r.ok){netErr=r.status===404?'Функция /api/doc не найдена — проверьте деплой на Netlify (папка netlify/functions)':r.status===500?'Ошибка сервера: '+(await r.text()).slice(0,120):'Ошибка сервера '+r.status;return null}
     try{localStorage.setItem('gb:pw',pw)}catch(e){}
     $('#bk').hidden=false;$('#bk').style.display='contents';
     return netAdapter(pw);
@@ -482,7 +483,7 @@ $('#bkUp').addEventListener('change',async e=>{
   db=inClaude?await Promise.race([claude.use('db').catch(()=>null),new Promise(r=>setTimeout(()=>r(null),10000))]):await netlifyDB();
   const [e,s]=await Promise.all([load('pay/emps'),load('pay/settings')]);
   emps=(e&&e.list)||[];if(s)settings=Object.assign(settings,s);$('#rnd').value=String(settings.rnd);
-  setSt(db?'Данные в облаке':'Облако не подключилось — данные сохраняются только в этом браузере',!db);
+  setSt(db?'Данные в облаке':(netErr?netErr+'. ':'')+'Облако не подключилось — данные сохраняются только в этом браузере',!db);
   let lm=null;try{lm=localStorage.getItem('gb:month')}catch(e){}
   await openMonth(/^\d{4}-\d{2}$/.test(lm||'')?lm:ym);if(!$('#emp').hidden)renderEmp();
 })();
