@@ -266,7 +266,7 @@ function calc(e){
   earn=earn>0?ceilTo(earn,step):0;
   const bon=num(r.bon),ded=num(r.ded),adv=num(r.adv);
   let pay=earn+bon-ded-adv;pay=pay>0?ceilTo(pay,step):pay;
-  const kp=num(r.kp!==undefined&&r.kp!==''?r.kp:e.kp),rest=pay-kp;
+  const kp=num(r.kp!==undefined&&r.kp!==''?r.kp:e.kp);let rest=pay-kp;rest=rest>0?ceilTo(rest,step):rest;
   return{r,ph,pd,earn,bon,ded,adv,pay,kp,rest,miss,by};
 }
 function payList(){return emps.filter(e=>e.on!==false||month.rows[e.id])}
