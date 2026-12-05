@@ -86,6 +86,7 @@ input:focus,select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 
       <label>Месяц<input type="month" id="mon"></label>
       <label>Округлять вверх до<select id="rnd"><option value="1">1 ₸</option><option value="10">10 ₸</option><option value="100">100 ₸</option><option value="1000">1 000 ₸</option></select></label>
       <button id="copyBtn">Копировать для Excel</button>
+      <button id="slipBtn">Листки на подпись</button>
       <button class="pri" id="impBtn">Импорт табеля</button>
     </div>
   </div>
@@ -190,6 +191,24 @@ dialog::backdrop{background:rgb(0 0 0/.4)}
   </div>
   <div class="df"><span class="warn" id="impErr" style="margin-right:auto;align-self:center"></span><button id="impCancel">Отмена</button><button class="pri" id="impOk" disabled>Загрузить в ведомость</button></div>
 </dialog>
+
+<style>
+#slips{display:none}
+@media print{
+  @page{size:A4;margin:10mm}
+  body{background:#fff!important;color:#000!important}
+  .app,dialog{display:none!important}
+  #slips{display:block}
+  .slip{height:55mm;box-sizing:border-box;padding:5mm 4mm;border-bottom:1px dashed #999;break-inside:avoid;font:11pt/1.3 Inter,Arial,sans-serif;color:#000}
+  .slip:nth-child(5n){border-bottom:0;break-after:page}
+  .slip h3{margin:0 0 2mm;font-size:11pt;display:flex;justify-content:space-between;gap:6mm}
+  .slip h3 small{font-weight:400;font-size:10pt}
+  .slip .who{margin-bottom:3mm;font-size:12pt}
+  .slip .line{display:flex;align-items:end;gap:3mm;margin-top:4mm;font-size:10.5pt;white-space:nowrap}
+  .slip .line span{flex:1;border-bottom:1px solid #000;height:6mm}
+}
+</style>
+<div id="slips"></div>
 
 <script>
 {
@@ -321,6 +340,24 @@ $('#copyBtn').addEventListener('click',async()=>{
   payList().forEach(e=>{const c=calc(e);rows.push([e.name,e.pos||'',num(e.sal),c.ph,num(c.r.fh),c.pd,num(c.r.fd),c.earn,c.bon,c.ded,c.adv,c.pay,c.kp,c.rest])});
   try{await navigator.clipboard.writeText(rows.map(r=>r.join('\t')).join('\n'));$('#copyBtn').textContent='Скопировано ✓'}catch(e){$('#copyBtn').textContent='Не удалось скопировать'}
   setTimeout(()=>$('#copyBtn').textContent='Копировать для Excel',2000);
+});
+
+/* ---------- payslips to sign (one strip per person, cut apart) ---------- */
+function buildSlips(){
+  const [y,mm]=ym.split('-'),mt=MONTHS[+mm-1]+' '+y;
+  const list=emps.filter(e=>e.on!==false&&String(e.name||'').trim());
+  $('#slips').innerHTML=list.map(e=>`<div class="slip">
+      <h3>Получение заработной платы · ТОО «Grantel Bike» <small>за ${esc(mt)}</small></h3>
+      <div class="who"><b>${esc(e.name)}</b>${e.pos?' · '+esc(e.pos):''}</div>
+      <div class="line">Получил(а) сумму<span></span>₸</div>
+      <div class="line">Прописью<span></span></div>
+      <div class="line">Дата<span style="flex:.5"></span>Подпись<span></span></div>
+    </div>`).join('');
+  return list.length;
+}
+$('#slipBtn').addEventListener('click',()=>{
+  if(!buildSlips()){setSt('Некого печатать: нет сотрудников',1);return}
+  try{window.print()}catch(e){setSt('Печать недоступна здесь — откройте сайт на Netlify',1)}
 });
 
 /* ---------- render: employees ---------- */
